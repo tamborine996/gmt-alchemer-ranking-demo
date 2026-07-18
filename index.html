@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0D5C4D">
+  <title>GMT Youth Summer Retreat — Ranking Prototype</title>
+  <style>
+    :root {
+      --emerald: #0d5c4d;
+      --emerald-dark: #083f35;
+      --emerald-soft: #e7f0ed;
+      --gold: #b79a4a;
+      --cream: #faf6f0;
+      --paper: #fffdf9;
+      --ink: #232826;
+      --muted: #66716d;
+      --line: #d9dfdc;
+      --danger: #a33d35;
+      --shadow: 0 18px 50px rgba(31, 48, 43, .10);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--cream); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--cream); }
+    button, textarea, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .shell { min-height: 100vh; }
+    .topbar { background: var(--emerald); color: white; border-bottom: 4px solid var(--gold); }
+    .topbar-inner { width: min(780px, 100%); margin: auto; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+    .logo-wrap { width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; background: white; flex: 0 0 auto; overflow: hidden; }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .brand { min-width: 0; }
+    .eyebrow { margin: 0 0 2px; color: #e9dba9; font-size: .72rem; font-weight: 800; letter-spacing: .10em; text-transform: uppercase; }
+    .brand-name { margin: 0; font-size: .98rem; font-weight: 750; line-height: 1.25; }
+    .prototype-tag { margin-left: auto; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 6px 10px; font-size: .72rem; white-space: nowrap; }
+    main { width: min(720px, calc(100% - 28px)); margin: 0 auto; padding: 24px 0 48px; }
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 12px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+    .progress { height: 7px; background: #e1e4e2; border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+    .progress > span { display: block; height: 100%; width: 25%; background: var(--emerald); border-radius: inherit; transition: width .25s ease; }
+    .card { background: var(--paper); border: 1px solid rgba(13,92,77,.12); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(20px, 4vw, 34px); }
+    h1 { margin: 0; color: var(--emerald-dark); font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.72rem, 5vw, 2.35rem); line-height: 1.08; letter-spacing: -.025em; }
+    h2 { margin: 0 0 8px; color: var(--emerald-dark); font-size: 1.23rem; line-height: 1.3; }
+    .lead { margin: 13px 0 0; color: var(--muted); font-size: .98rem; line-height: 1.55; }
+    .privacy { margin: 18px 0 24px; padding: 12px 14px; border-left: 3px solid var(--gold); background: #f6f0df; color: #5c533a; font-size: .84rem; line-height: 1.45; }
+    .demo-switch { display: flex; background: var(--emerald-soft); border-radius: 12px; padding: 4px; margin: 20px 0; }
+    .demo-switch button { flex: 1 1 0; min-width: 0; min-height: 42px; border: 0; border-radius: 9px; padding: 6px 8px; white-space: normal; background: transparent; color: var(--emerald-dark); font-size: .84rem; font-weight: 800; cursor: pointer; }
+    .demo-switch button[aria-selected="true"] { background: var(--paper); box-shadow: 0 2px 9px rgba(13,92,77,.13); }
+    .instruction { display: flex; gap: 11px; align-items: flex-start; padding: 13px; border: 1px solid #cddfd9; border-radius: 13px; background: #f2f8f6; margin-bottom: 16px; color: #34534a; font-size: .88rem; line-height: 1.45; }
+    .instruction strong { color: var(--emerald-dark); }
+    .instruction-icon { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--emerald); color: white; font-weight: 900; }
+    .rank-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 17px 2px 10px; }
+    .rank-meta strong { color: var(--emerald-dark); font-size: .93rem; }
+    .rank-count { color: var(--muted); font-size: .8rem; font-weight: 750; }
+    .ranked-list, .choice-list, .desktop-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+    .ranked-list:empty::after { content: "Your choices will appear here in order."; display: block; padding: 18px; border: 1px dashed #bfc9c5; border-radius: 13px; text-align: center; color: #7d8984; font-size: .84rem; }
+    .ranked-item, .choice, .desktop-item { min-height: 54px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .ranked-item { display: flex; align-items: center; gap: 11px; padding: 8px 9px 8px 12px; animation: rise .18s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } }
+    .rank-number { width: 31px; height: 31px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: var(--emerald); color: white; font-size: .82rem; font-weight: 900; }
+    .rank-label { flex: 1; font-size: .9rem; line-height: 1.3; font-weight: 700; }
+    .remove { width: 38px; height: 38px; border: 0; border-radius: 10px; background: #f6eeec; color: var(--danger); font-weight: 900; cursor: pointer; }
+    .choice { width: 100%; padding: 11px 13px; display: flex; align-items: center; gap: 12px; text-align: left; color: var(--ink); cursor: pointer; transition: border-color .12s, background .12s, transform .12s; touch-action: pan-y; }
+    .choice:hover { border-color: var(--emerald); background: #f8fbfa; }
+    .choice:active { transform: scale(.992); }
+    .choice-mark { width: 28px; height: 28px; display: grid; place-items: center; flex: 0 0 auto; border: 2px solid #9bb9af; border-radius: 50%; color: var(--emerald); font-weight: 900; }
+    .choice-text { font-size: .91rem; line-height: 1.35; font-weight: 680; }
+    .desktop-list { counter-reset: desktop-rank; }
+    .desktop-item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; counter-increment: desktop-rank; }
+    .desktop-item::before { content: counter(desktop-rank); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--emerald-soft); color: var(--emerald-dark); font-weight: 900; font-size: .8rem; }
+    .desktop-item.dragging { opacity: .45; border-color: var(--emerald); }
+    .desktop-label { flex: 1; font-size: .9rem; line-height: 1.3; font-weight: 680; }
+    .move-btn, .handle { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: white; color: var(--emerald-dark); cursor: pointer; font-weight: 900; }
+    .handle { cursor: grab; touch-action: none; font-size: 1rem; letter-spacing: -2px; }
+    .reset { margin-top: 12px; border: 0; background: transparent; color: var(--emerald); padding: 8px 2px; font-size: .82rem; font-weight: 800; cursor: pointer; }
+    .field { margin-top: 22px; }
+    .field-label, legend { display: block; padding: 0; margin: 0 0 9px; color: var(--emerald-dark); font-weight: 800; font-size: .94rem; }
+    .help { margin: -3px 0 10px; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+    textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid #bbc5c1; border-radius: 12px; padding: 13px; background: white; color: var(--ink); }
+    textarea:focus, input:focus-visible, button:focus-visible { outline: 3px solid rgba(183,154,74,.45); outline-offset: 2px; }
+    fieldset { border: 0; padding: 0; margin: 22px 0 0; }
+    .options { display: grid; gap: 9px; }
+    .option { position: relative; display: flex; align-items: center; gap: 11px; min-height: 51px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: white; cursor: pointer; }
+    .option:has(input:checked) { border-color: var(--emerald); background: #f2f8f6; }
+    .option input { width: 20px; height: 20px; accent-color: var(--emerald); flex: 0 0 auto; }
+    .option span { font-size: .9rem; font-weight: 650; line-height: 1.35; }
+    .actions { display: flex; gap: 10px; margin-top: 26px; }
+    .primary, .secondary { min-height: 50px; border-radius: 12px; padding: 0 18px; font-weight: 850; cursor: pointer; }
+    .primary { flex: 1; border: 1px solid var(--emerald); background: var(--emerald); color: white; }
+    .primary:disabled { border-color: #b9c4c0; background: #b9c4c0; cursor: not-allowed; }
+    .secondary { border: 1px solid #bfc8c4; background: transparent; color: var(--emerald-dark); }
+    .error { display: none; margin: 12px 0 0; color: var(--danger); font-size: .82rem; font-weight: 750; }
+    .error.show { display: block; }
+    .review { margin-top: 18px; border-top: 1px solid var(--line); }
+    .review-row { display: grid; grid-template-columns: 130px 1fr; gap: 15px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: .87rem; line-height: 1.45; }
+    .review-row dt { color: var(--muted); font-weight: 750; }
+    .review-row dd { margin: 0; font-weight: 650; }
+    .success { text-align: center; padding: 16px 0 6px; }
+    .success-mark { width: 68px; height: 68px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 50%; background: var(--emerald); color: white; font-size: 2rem; }
+    .success h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; }
+    .demo-note { margin: 22px 0 0; text-align: center; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 11px 14px; }
+      .logo-wrap { width: 45px; height: 45px; border-radius: 11px; }
+      .prototype-tag { font-size: .64rem; padding: 5px 7px; }
+      main { width: min(100% - 20px, 720px); padding-top: 16px; }
+      .card { padding: 20px 15px; border-radius: 16px; }
+      .review-row { grid-template-columns: 1fr; gap: 4px; }
+      .move-btn { display: none; }
+      .desktop-item { padding-left: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="logo-wrap"><img src="assets/gmt-logo.png" alt="Greenwich Madina Trust"></div>
+        <div class="brand">
+          <p class="eyebrow">Greenwich Madina Trust</p>
+          <p class="brand-name">Youth Summer Retreat</p>
+        </div>
+        <span class="prototype-tag">Interaction demo</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="status-row"><span id="stepLabel">Step 1 of 4</span><span id="stepName">Priorities</span></div>
+      <div class="progress" aria-label="Form progress"><span id="progressBar"></span></div>
+
+      <section class="card" id="step1">
+        <h1>Which topics should the Jumuʿah talks prioritise?</h1>
+        <p class="lead">Rank every topic from most to least important. Your first choice should be the subject you most want covered.</p>
+        <div class="privacy"><strong>Anonymous:</strong> We will not ask for your name or email address. This prototype does not send or save responses.</div>
+
+        <div class="demo-switch" role="tablist" aria-label="Preview interaction">
+          <button id="mobileMode" role="tab" aria-selected="true">Phone: tap to rank</button>
+          <button id="desktopMode" role="tab" aria-selected="false">Desktop: reorder</button>
+        </div>
+
+        <div id="mobileRanking">
+          <div class="instruction">
+            <span class="instruction-icon">1</span>
+            <div><strong>Tap your favourite topic first.</strong><br>Then tap your second choice, and continue. Swiping the page only scrolls—it never changes your ranking.</div>
+          </div>
+          <div class="rank-meta"><strong>Your ranking</strong><span class="rank-count" id="rankCount">0 of 10 selected</span></div>
+          <ol class="ranked-list" id="rankedList" aria-live="polite"></ol>
+          <div class="rank-meta"><strong id="nextChoiceLabel">Choose your 1st preference</strong><span class="rank-count">Tap once</span></div>
+          <div class="choice-list" id="choiceList"></div>
+          <button class="reset" id="resetRank" type="button">Reset ranking</button>
+        </div>
+
+        <div id="desktopRanking" hidden>
+          <div class="instruction">
+            <span class="instruction-icon">≡</span>
+            <div><strong>Reorder using the handles.</strong><br>You can also use the arrow buttons or keyboard controls for precise movement.</div>
+          </div>
+          <ol class="desktop-list" id="desktopList"></ol>
+          <button class="reset" id="resetDesktop" type="button">Restore original order</button>
+        </div>
+
+        <p class="error" id="rankError">Please rank all ten topics before continuing.</p>
+        <div class="actions"><button class="primary" id="toStep2" type="button" disabled>Continue</button></div>
+      </section>
+
+      <section class="card" id="step2" hidden>
+        <h1>A little more context</h1>
+        <p class="lead">These optional details help GMT understand whose priorities are represented.</p>
+        <div class="field">
+          <label class="field-label" for="otherTopic">Is there another topic you feel strongly should be covered?</label>
+          <p class="help">Please do not include names or private personal details.</p>
+          <textarea id="otherTopic" placeholder="Optional"></textarea>
+        </div>
+        <fieldset>
+          <legend>Who are you answering as?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="role" value="A young person attending the retreat"><span>A young person attending the retreat</span></label>
+            <label class="option"><input type="radio" name="role" value="A parent or carer"><span>A parent or carer</span></label>
+            <label class="option"><input type="radio" name="role" value="Another community member"><span>Another community member</span></label>
+          </div>
+        </fieldset>
+        <div class="actions"><button class="secondary back" type="button">Back</button><button class="primary" id="toStep3" type="button">Continue</button></div>
+      </section>
+
+      <section class="card" id="step3" hidden>
+        <h1>Age group</h1>
+        <p class="lead">Choose your own age group if you are a young person, or your child’s age group if you are a parent or carer.</p>
+        <fieldset>
+          <legend>Which age group or groups are you answering about?</legend>
+          <div class="options">
+            <label class="option"><input type="checkbox" name="age" value="5–8"><span>5–8</span></label>
+            <label class="option"><input type="checkbox" name="age" value="9–12"><span>9–12</span></label>
+            <label class="option"><input type="checkbox" name="age" value="13–16"><span>13–16</span></label>
+            <label class="option"><input type="checkbox" name="age" value="Not applicable"><span>Not applicable</span></label>
+          </div>
+        </fieldset>
+        <div class="actions"><button class="secondary back" type="button">Back</button><button class="primary" id="toStep4" type="button">Review</button></div>
+      </section>
+
+      <section class="card" id="step4" hidden>
+        <h1>Review your response</h1>
+        <p class="lead">Check the summary before submitting.</p>
+        <dl class="review" id="review"></dl>
+        <div class="actions"><button class="secondary back" type="button">Back</button><button class="primary" id="submitDemo" type="button">Submit demo</button></div>
+      </section>
+
+      <section class="card" id="success" hidden>
+        <div class="success">
+          <div class="success-mark">✓</div>
+          <h2>Thank you</h2>
+          <p class="lead">Your priorities would now be securely recorded for Greenwich Madina Trust.</p>
+          <div class="privacy"><strong>Prototype only:</strong> Nothing was transmitted or stored. A production Alchemer form would save the response in its hosted results dashboard.</div>
+          <button class="primary" id="startAgain" type="button">Try the demo again</button>
+        </div>
+      </section>
+
+      <p class="demo-note">Independent interaction prototype based on Alchemer’s documented mobile tap-to-rank behaviour. Not affiliated with or produced by Alchemer.</p>
+    </main>
+  </div>
+
+  <script>
+    const topics = [
+      "Faith, doubts and strengthening īmān",
+      "Ṣalāh and maintaining Islamic practice",
+      "Friends, peer pressure and bullying",
+      "Social media and harmful online content",
+      "Relationships, modesty and growing up",
+      "Mental wellbeing, anxiety and loneliness",
+      "Drugs, vaping and addiction",
+      "Family relationships and communication",
+      "Muslim identity and life in Britain",
+      "Purpose, character and future choices"
+    ];
+    const ordinal = n => n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`;
+    let ranking = [];
+    let desktopOrder = [...topics];
+    let step = 1;
+    let mode = "mobile";
+
+    const $ = id => document.getElementById(id);
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    }
+    function renderMobile() {
+      $('rankedList').innerHTML = ranking.map((topic, index) => `
+        <li class="ranked-item">
+          <span class="rank-number">${index + 1}</span>
+          <span class="rank-label">${escapeHtml(topic)}</span>
+          <button class="remove" type="button" data-remove="${escapeHtml(topic)}" aria-label="Remove ${escapeHtml(topic)} from ranking">×</button>
+        </li>`).join('');
+      const remaining = topics.filter(topic => !ranking.includes(topic));
+      $('choiceList').innerHTML = remaining.map(topic => `
+        <button class="choice" type="button" data-choice="${escapeHtml(topic)}">
+          <span class="choice-mark">+</span><span class="choice-text">${escapeHtml(topic)}</span>
+        </button>`).join('');
+      $('rankCount').textContent = `${ranking.length} of ${topics.length} selected`;
+      $('nextChoiceLabel').textContent = remaining.length ? `Choose your ${ordinal(ranking.length + 1)} preference` : 'Ranking complete';
+      $('toStep2').disabled = ranking.length !== topics.length;
+      $('rankError').classList.remove('show');
+      document.querySelectorAll('[data-choice]').forEach(btn => btn.addEventListener('click', () => { ranking.push(btn.dataset.choice); renderMobile(); }));
+      document.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', () => { ranking = ranking.filter(topic => topic !== btn.dataset.remove); renderMobile(); }));
+    }
+    function renderDesktop() {
+      $('desktopList').innerHTML = desktopOrder.map((topic, index) => `
+        <li class="desktop-item" draggable="true" data-topic="${escapeHtml(topic)}">
+          <span class="desktop-label">${escapeHtml(topic)}</span>
+          <button class="move-btn" type="button" data-up="${index}" aria-label="Move up">↑</button>
+          <button class="move-btn" type="button" data-down="${index}" aria-label="Move down">↓</button>
+          <button class="handle" type="button" aria-label="Drag to reorder">≡</button>
+        </li>`).join('');
+      let dragged = null;
+      document.querySelectorAll('.desktop-item').forEach(item => {
+        item.addEventListener('dragstart', () => { dragged = item.dataset.topic; item.classList.add('dragging'); });
+        item.addEventListener('dragend', () => item.classList.remove('dragging'));
+        item.addEventListener('dragover', event => event.preventDefault());
+        item.addEventListener('drop', event => {
+          event.preventDefault();
+          const target = item.dataset.topic;
+          if (!dragged || dragged === target) return;
+          const from = desktopOrder.indexOf(dragged), to = desktopOrder.indexOf(target);
+          desktopOrder.splice(from, 1); desktopOrder.splice(to, 0, dragged); renderDesktop();
+        });
+      });
+      document.querySelectorAll('[data-up]').forEach(btn => btn.addEventListener('click', () => moveDesktop(Number(btn.dataset.up), -1)));
+      document.querySelectorAll('[data-down]').forEach(btn => btn.addEventListener('click', () => moveDesktop(Number(btn.dataset.down), 1)));
+    }
+    function moveDesktop(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= desktopOrder.length) return;
+      [desktopOrder[index], desktopOrder[target]] = [desktopOrder[target], desktopOrder[index]];
+      renderDesktop();
+    }
+    function setMode(nextMode) {
+      mode = nextMode;
+      $('mobileMode').setAttribute('aria-selected', nextMode === 'mobile');
+      $('desktopMode').setAttribute('aria-selected', nextMode === 'desktop');
+      $('mobileRanking').hidden = nextMode !== 'mobile';
+      $('desktopRanking').hidden = nextMode !== 'desktop';
+      if (nextMode === 'desktop') { ranking = [...desktopOrder]; $('toStep2').disabled = false; }
+      else { $('toStep2').disabled = ranking.length !== topics.length; }
+    }
+    function showStep(nextStep) {
+      step = nextStep;
+      ['step1','step2','step3','step4','success'].forEach(id => $(id).hidden = true);
+      const active = nextStep === 5 ? 'success' : `step${nextStep}`;
+      $(active).hidden = false;
+      const names = ['Priorities','About you','Age group','Review','Complete'];
+      $('stepLabel').textContent = nextStep === 5 ? 'Complete' : `Step ${nextStep} of 4`;
+      $('stepName').textContent = names[nextStep - 1];
+      $('progressBar').style.width = nextStep === 5 ? '100%' : `${nextStep * 25}%`;
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    function currentRanking() { return mode === 'desktop' ? [...desktopOrder] : [...ranking]; }
+    function buildReview() {
+      const role = document.querySelector('input[name="role"]:checked')?.value || 'Not provided';
+      const ages = [...document.querySelectorAll('input[name="age"]:checked')].map(input => input.value);
+      const other = $('otherTopic').value.trim() || 'None provided';
+      const ordered = currentRanking();
+      $('review').innerHTML = `
+        <div class="review-row"><dt>Ranked priorities</dt><dd>${ordered.map((topic, i) => `${i + 1}. ${escapeHtml(topic)}`).join('<br>')}</dd></div>
+        <div class="review-row"><dt>Other topic</dt><dd>${escapeHtml(other)}</dd></div>
+        <div class="review-row"><dt>Answering as</dt><dd>${escapeHtml(role)}</dd></div>
+        <div class="review-row"><dt>Age group(s)</dt><dd>${ages.length ? ages.map(escapeHtml).join(', ') : 'Not provided'}</dd></div>`;
+    }
+
+    $('mobileMode').addEventListener('click', () => setMode('mobile'));
+    $('desktopMode').addEventListener('click', () => setMode('desktop'));
+    $('resetRank').addEventListener('click', () => { ranking = []; renderMobile(); });
+    $('resetDesktop').addEventListener('click', () => { desktopOrder = [...topics]; renderDesktop(); });
+    $('toStep2').addEventListener('click', () => {
+      if (mode === 'mobile' && ranking.length !== topics.length) { $('rankError').classList.add('show'); return; }
+      showStep(2);
+    });
+    $('toStep3').addEventListener('click', () => showStep(3));
+    $('toStep4').addEventListener('click', () => { buildReview(); showStep(4); });
+    $('submitDemo').addEventListener('click', () => showStep(5));
+    $('startAgain').addEventListener('click', () => {
+      ranking = []; desktopOrder = [...topics]; $('otherTopic').value = '';
+      document.querySelectorAll('input').forEach(input => input.checked = false);
+      setMode('mobile'); renderMobile(); renderDesktop(); showStep(1);
+    });
+    document.querySelectorAll('.back').forEach((button, index) => button.addEventListener('click', () => showStep(index + 1)));
+
+    renderMobile(); renderDesktop(); setMode('mobile'); showStep(1);
+  </script>
+</body>
+</html>
